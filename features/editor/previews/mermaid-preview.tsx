@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Skeleton } from "ues-ui";
 import { useThemeTokens } from "@/lib/use-theme-tokens";
 import { PreviewError } from "./preview-error";
@@ -6,8 +6,11 @@ import type { PreviewProps } from "./index";
 
 const TOKENS = ["card", "secondary", "foreground", "border-strong", "muted-foreground"] as const;
 
+let configuredTheme = "";
+
 export default function MermaidPreview({ source }: PreviewProps) {
   const id = `mermaid-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const previous = useRef<{ key: string; svg: string } | null>(null);
   const tokens = useThemeTokens(TOKENS);
   const [result, setResult] = useState<{ svg?: string; error?: boolean }>({});
 
@@ -18,23 +21,35 @@ export default function MermaidPreview({ source }: PreviewProps) {
       try {
         const { default: mermaid } = await import("mermaid");
         if (cancelled) return;
-        mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        suppressErrorRendering: true,
-        theme: "base",
-        themeVariables: {
-          fontFamily: "Geist Variable, sans-serif",
-          background: tokens.card,
-          primaryColor: tokens.secondary,
-          primaryTextColor: tokens.foreground,
-          primaryBorderColor: tokens["border-strong"],
-          lineColor: tokens["muted-foreground"],
-          textColor: tokens.foreground,
-        },
-      });
+        const theme = JSON.stringify(tokens);
+        const key = JSON.stringify([theme, source]);
+        if (previous.current?.key === key) {
+          setResult({ svg: previous.current.svg });
+          return;
+        }
+        if (configuredTheme !== theme) {
+          mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: "strict",
+            suppressErrorRendering: true,
+            theme: "base",
+            themeVariables: {
+              fontFamily: "Geist Variable, sans-serif",
+              background: tokens.card,
+              primaryColor: tokens.secondary,
+              primaryTextColor: tokens.foreground,
+              primaryBorderColor: tokens["border-strong"],
+              lineColor: tokens["muted-foreground"],
+              textColor: tokens.foreground,
+            },
+          });
+          configuredTheme = theme;
+        }
         const { svg } = await mermaid.render(id, source);
-        if (!cancelled) setResult({ svg });
+        if (!cancelled) {
+          previous.current = { key, svg };
+          setResult({ svg });
+        }
       } catch {
         if (!cancelled) setResult({ error: true });
       }

@@ -1,3 +1,5 @@
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import { ImageView } from "../nodes/image-view";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
@@ -22,7 +24,7 @@ export const contentExtensions = [
   }),
   HighlightedCodeBlock,
   Highlight,
-  Image,
+  Image.extend({ addNodeView: () => ReactNodeViewRenderer(ImageView) }),
   TableKit.configure({ table: { resizable: false } }),
   TaskList,
   TaskItem.configure({ nested: true }),
