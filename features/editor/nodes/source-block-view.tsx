@@ -1,6 +1,7 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
-import { Check, Pencil } from "lucide-react";
+import { Check, Copy, Pencil } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { cn, Textarea } from "ues-ui";
 import { IconButton } from "@/components/common/icon-button";
 import type { SourceBlockOptions } from "../extensions/source-block";
@@ -37,6 +38,10 @@ export function SourceBlockView({ node, extension, editor, selected, updateAttri
         )}
         {editor.isEditable && (
           <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover/source:opacity-100 focus-within:opacity-100">
+            <IconButton label="Copiar fuente" size="icon-xs" variant="outline" onClick={async () => {
+              try { await navigator.clipboard.writeText(source); toast.success("Fuente copiada"); }
+              catch { toast.error("No se pudo copiar la fuente"); }
+            }}><Copy /></IconButton>
             <IconButton
               label={showSource ? "Terminar edición" : `Editar: ${label}`}
               size="icon-xs"

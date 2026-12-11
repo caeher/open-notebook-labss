@@ -69,7 +69,7 @@ export function Ribbon() {
   return (
     <nav aria-label="Cinta de herramientas" className="flex w-12 shrink-0 flex-col items-center gap-1 bg-sidebar py-2">
       <Logomark size="sm" className="mb-2" aria-label="Open Notebook Labs">
-        R
+        N
       </Logomark>
       {PANELS.map((panel) => (
         <RibbonButton
