@@ -8,7 +8,8 @@ export function createStorage<T>(key: string, initial: () => T, valid: (value: T
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Sin espacio o sin permiso: se conserva en memoria.
+      toast.warning("Los cambios se conservan en memoria. Exporta tus notas antes de cerrar esta página.");
+      throw new Error("El navegador no permite guardar los cambios.");
     }
     return value;
   };
@@ -24,7 +25,8 @@ export function createStorage<T>(key: string, initial: () => T, valid: (value: T
         }
       } catch {
         toast.warning("No se pudieron leer los datos locales. Se restauró la copia inicial.");
-        return save(initial());
+        const restored = initial();
+        try { return save(restored); } catch { return restored; }
       }
       return (cache = initial());
     },

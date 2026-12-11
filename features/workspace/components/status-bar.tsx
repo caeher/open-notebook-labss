@@ -27,7 +27,7 @@ function Counts({ editor }: { editor: Editor }) {
 const SYNC = {
   loading: { icon: Loader2, label: "Cargando…", className: "animate-spin" },
   saving: { icon: CloudUpload, label: "Guardando…", className: "" },
-  synced: { icon: Cloud, label: "Sincronizado", className: "" },
+  synced: { icon: Cloud, label: "Guardado", className: "" },
   error: { icon: CloudAlert, label: "Error al guardar", className: "text-destructive" },
 } as const;
 
@@ -53,7 +53,7 @@ export function StatusBar() {
           {editor && <Counts editor={editor} />}
           <button type="button" onClick={toggleRight} className="flex items-center gap-1 hover:text-foreground">
             <Link2 className="size-3.5" />
-            {backlinks} {backlinks === 1 ? "backlink" : "backlinks"}
+            {backlinks} {backlinks === 1 ? "enlace entrante" : "enlaces entrantes"}
           </button>
         </>
       )}
@@ -64,7 +64,7 @@ export function StatusBar() {
             {label}
           </span>
         </TooltipTrigger>
-        <TooltipContent side="top">Almacenamiento local simulado. Se conectará a Supabase.</TooltipContent>
+        <TooltipContent side="top">Cuaderno guardado en este navegador.</TooltipContent>
       </Tooltip>
     </footer>
   );
