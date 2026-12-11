@@ -45,8 +45,7 @@ function TabItem({ pane, tab, focused }: { pane: Pane; tab: Tab; focused: boolea
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <div
-          ref={setNodeRef}
+        <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
           {...attributes}
           {...listeners}
           id={`tab-${tab.id}`}
@@ -58,9 +57,8 @@ function TabItem({ pane, tab, focused }: { pane: Pane; tab: Tab; focused: boolea
           onKeyDown={onKeyDown}
           onClick={() => activateTab(pane.id, tab.id)}
           onAuxClick={(event) => event.button === 1 && closeTab(pane.id, tab.id)}
-          style={{ transform: CSS.Translate.toString(transform), transition }}
           className={cn(
-            "group/tab relative flex h-8 max-w-52 min-w-24 shrink-0 cursor-default items-center gap-1.5 rounded-t-md border border-b-0 border-transparent pr-1 pl-2.5 text-[13px] text-muted-foreground select-none hover:bg-accent/60",
+            "group/tab relative flex h-8 max-w-52 min-w-24 shrink-0 cursor-default items-center gap-1.5 rounded-t-md border border-b-0 border-transparent pr-2 pl-2.5 text-[13px] text-muted-foreground select-none hover:bg-accent/60",
             active && "border-border bg-background text-foreground",
             active && focused && "after:absolute after:inset-x-2 after:top-0 after:h-0.5 after:rounded-full after:bg-primary",
             isDragging && "z-10 opacity-70 shadow-ues-md",
@@ -69,19 +67,6 @@ function TabItem({ pane, tab, focused }: { pane: Pane; tab: Tab; focused: boolea
           <Icon className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{title}</span>
           {tab.pinned && <Pin aria-label="Fijada" className="size-3 shrink-0 text-brand-foreground" />}
-          <button
-            type="button"
-            aria-label={`Cerrar ${title}`}
-            tabIndex={-1}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              closeTab(pane.id, tab.id);
-            }}
-            className="grid size-5 shrink-0 place-items-center rounded-sm opacity-0 group-hover/tab:opacity-100 group-aria-selected/tab:opacity-100 hover:bg-accent"
-          >
-            <X className="size-3.5" />
-          </button>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
@@ -108,10 +93,12 @@ export function TabBar({ pane, focused, actions }: { pane: Pane; focused: boolea
             <TabItem key={tab.id} pane={pane} tab={tab} focused={focused} />
           ))}
         </SortableContext>
+
+      </div>
+        {pane.activeTabId && <IconButton label="Cerrar pestaña activa" className="mb-0.5 shrink-0" onClick={() => useWorkspaceStore.getState().closeTab(pane.id, pane.activeTabId!)}><X /></IconButton>}
         <IconButton label="Nueva nota" className="mb-0.5 shrink-0" onClick={() => void createNoteHere()}>
           <Plus />
         </IconButton>
-      </div>
       <div className="mb-1 flex shrink-0 items-center pr-1">{actions}</div>
     </div>
   );

@@ -12,10 +12,10 @@ export function InlineMathView({ node, editor, selected, updateAttributes }: Rea
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={`Editar ecuación ${source}`}
+            title="Editar ecuación"
             className={cn("cursor-pointer rounded-sm px-0.5 hover:bg-accent", selected && "bg-accent")}
           >
-            {math}
+            <span className="sr-only">Editar ecuación </span>{math}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-72 p-2">

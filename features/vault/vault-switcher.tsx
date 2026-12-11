@@ -134,7 +134,7 @@ export function VaultSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Investigación: ${active?.name ?? "cargando"}. Cambiar de investigación`}
+          title="Cambiar de investigación"
           className="flex h-12 w-full shrink-0 items-center gap-2.5 border-b px-3 text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
         >
           <span className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-subtle text-brand-foreground">

@@ -59,7 +59,7 @@ export function Inspector() {
           <h2 className="text-eyebrow shrink-0 px-3 pt-3 pb-1">{label}</h2>
         )}
         {tab === "agent" ? null : !note ? (
-          <EmptyState compact icon={FileQuestion} title="Ninguna nota activa" description="Abre una nota para ver sus detalles." />
+          <TabsContent value={tab}><EmptyState compact icon={FileQuestion} title="Ninguna nota activa" description="Abre una nota para ver sus detalles." /></TabsContent>
         ) : (
           <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
             <TabsContent value="backlinks" className="p-3"><BacklinksPanel note={note} /></TabsContent>
