@@ -1,3 +1,4 @@
+import blanco from "./metodos/blanco.md";
 import type { Folder, Note, PropertyValue, VaultSnapshot } from "@/lib/types";
 import clorogenico from "./compuestos/clorogenico.md";
 import cafeina from "./compuestos/cafeina.md";
@@ -47,6 +48,7 @@ const files: [string, string | null, string][] = [
   ["clorogenico", "compuestos", clorogenico],
   ["damatta", "literatura", damatta],
   ["ideas", null, ideas],
+  ["blanco", "metodos", blanco],
 ];
 
 function parseValue(key: string, raw: string): PropertyValue {

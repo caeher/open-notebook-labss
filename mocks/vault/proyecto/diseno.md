@@ -9,10 +9,10 @@ Bloques completos al azar con tres niveles de sombra y cuatro repeticiones.
 ## Tratamientos
 
 | Código | Sombra | Plantas por parcela |
-| --- | --- | --- |
-| S0 | 0 % | 12 |
-| S40 | 40 % | 12 |
-| S70 | 70 % | 12 |
+| ------ | ------ | ------------------- |
+| S0     | 0 %    | 12                  |
+| S40    | 40 %   | 12                  |
+| S70    | 70 %   | 12                  |
 
 ## Modelo estadístico
 

@@ -14,11 +14,11 @@ Proponemos que una sombra **moderada** (entre 30 y 50 %) reduce la [[Fotoinhibic
 
 ## Predicciones
 
-| Variable | Pleno sol | Sombra 40 % | Sombra 70 % |
-| --- | --- | --- | --- |
-| Fv/Fm al mediodía | baja | alta | alta |
-| Asimilación diaria | media | alta | baja |
-| Clorofila por masa | baja | media | alta |
+| Variable           | Pleno sol | Sombra 40 % | Sombra 70 % |
+| ------------------ | --------- | ----------- | ----------- |
+| Fv/Fm al mediodía  | baja      | alta        | alta        |
+| Asimilación diaria | media     | alta        | baja        |
+| Clorofila por masa | baja      | media       | alta        |
 
 Se contrasta en [[Resultados de fluorescencia]] y [[Curvas de respuesta a la luz]].
 
