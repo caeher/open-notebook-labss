@@ -1,4 +1,3 @@
-import mermaid from "mermaid";
 import { useEffect, useId, useState } from "react";
 import { Skeleton } from "ues-ui";
 import { useThemeTokens } from "@/lib/use-theme-tokens";
@@ -16,7 +15,10 @@ export default function MermaidPreview({ source }: PreviewProps) {
     let cancelled = false;
     // Espera a que se deje de escribir para no redibujar en cada tecla.
     const timer = setTimeout(async () => {
-      mermaid.initialize({
+      try {
+        const { default: mermaid } = await import("mermaid");
+        if (cancelled) return;
+        mermaid.initialize({
         startOnLoad: false,
         securityLevel: "strict",
         suppressErrorRendering: true,
@@ -31,7 +33,6 @@ export default function MermaidPreview({ source }: PreviewProps) {
           textColor: tokens.foreground,
         },
       });
-      try {
         const { svg } = await mermaid.render(id, source);
         if (!cancelled) setResult({ svg });
       } catch {
@@ -49,7 +50,7 @@ export default function MermaidPreview({ source }: PreviewProps) {
   return (
     <div
       role="img"
-      aria-label="Diagrama"
+      aria-label={`Diagrama Mermaid: ${source}`}
       className="flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
       // Mermaid sanea el SVG con securityLevel "strict".
       dangerouslySetInnerHTML={{ __html: result.svg }}

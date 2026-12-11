@@ -22,3 +22,11 @@ $$
 donde $\varepsilon$ es el coeficiente de absorción molar y $l$ el paso óptico.
 
 Se compara con el [[Ácido clorogénico]] en [[Química del grano]].
+
+## Registro de la estructura
+
+```mermaid
+sequenceDiagram
+  Investigadora->>Cuaderno: Registrar estructura SMILES
+  Cuaderno-->>Investigadora: Mostrar molécula
+```

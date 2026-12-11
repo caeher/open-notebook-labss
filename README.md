@@ -109,6 +109,7 @@ mocks/               bóveda de ejemplo en Markdown e implementaciones simuladas
 | Wikilink | `[[Título]]` o `[[Título\|alias]]` |
 | Cita | `[@clave]` |
 | Ecuación | `$…$` en línea, `$$ … $$` en bloque |
+| Reacciones y unidades | `$\ce{2H2 + O2 -> 2H2O}$`, `$\pu{25 °C}$` (mhchem) |
 | Estructura química | bloque ` ```smiles ` |
 | Diagrama | bloque ` ```mermaid ` |
 | Gráfica | bloque ` ```chart ` con JSON (`type`, `x`, `series`, `data`) |
