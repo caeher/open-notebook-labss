@@ -1,5 +1,7 @@
+import { toast } from "sonner";
+
 /** Persistencia local de los mocks: sobrevive a recargas sin backend. */
-export function createStorage<T>(key: string, initial: () => T) {
+export function createStorage<T>(key: string, initial: () => T, valid: (value: T) => boolean) {
   let cache: T | undefined;
   const save = (value: T) => {
     cache = value;
@@ -15,9 +17,14 @@ export function createStorage<T>(key: string, initial: () => T) {
       if (cache !== undefined) return cache;
       try {
         const stored = localStorage.getItem(key);
-        if (stored) return (cache = JSON.parse(stored) as T);
+        if (stored) {
+          const value: T = JSON.parse(stored);
+          if (!valid(value)) throw new Error("Datos locales dañados");
+          return (cache = value);
+        }
       } catch {
-        // Almacenamiento no disponible o dañado: se parte de los datos iniciales.
+        toast.warning("No se pudieron leer los datos locales. Se restauró la copia inicial.");
+        return save(initial());
       }
       return (cache = initial());
     },

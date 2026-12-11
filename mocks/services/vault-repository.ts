@@ -11,7 +11,7 @@ const SAMPLE_NAME = "Café bajo sombra";
 const catalog = createStorage<VaultCatalog>("open-notebook-labs:vaults:v1", () => ({
   vaults: [{ id: SAMPLE_ID, name: SAMPLE_NAME, createdAt: new Date().toISOString() }],
   activeId: SAMPLE_ID,
-}));
+}), (value) => Array.isArray(value.vaults) && value.vaults.some(vault => vault.id === value.activeId));
 
 const vaultStorages = new Map<VaultId, ReturnType<typeof createStorage<VaultSnapshot>>>();
 
@@ -20,7 +20,8 @@ function storageFor(id: VaultId) {
   if (!storage) {
     const key = id === SAMPLE_ID ? "open-notebook-labs:vault:v1" : `open-notebook-labs:vault:v1:${id}`;
     const name = catalog.read().vaults.find((vault) => vault.id === id)?.name ?? "Investigación";
-    storage = createStorage<VaultSnapshot>(key, () => (id === SAMPLE_ID ? createSampleVault() : createEmptyVault(name)));
+    storage = createStorage<VaultSnapshot>(key, () => (id === SAMPLE_ID ? createSampleVault() : createEmptyVault(name)),
+      (value) => Array.isArray(value.folders) && Array.isArray(value.notes) && value.notes.every(note => typeof note.title === "string" && typeof note.content === "string" && Array.isArray(note.tags)));
     vaultStorages.set(id, storage);
   }
   return storage;

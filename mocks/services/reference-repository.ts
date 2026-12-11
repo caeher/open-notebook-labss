@@ -3,7 +3,7 @@ import type { Reference } from "@/lib/types";
 import { sampleReferences } from "@/mocks/references";
 import { createStorage } from "./storage";
 
-const storage = createStorage<Reference[]>("open-notebook-labs:references:v1", () => sampleReferences);
+const storage = createStorage<Reference[]>("open-notebook-labs:references:v1", () => sampleReferences, Array.isArray);
 
 export const mockReferenceRepository: ReferenceRepository = {
   async list() {
