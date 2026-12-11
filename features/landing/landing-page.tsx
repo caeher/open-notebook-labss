@@ -347,7 +347,7 @@ export function LandingPage() {
                 </pre>
               </div>
               <figcaption className="mt-3 text-sm text-muted-foreground">
-                Una nota real de la bóveda de ejemplo. Lo que ves aquí es exactamente lo que se guarda y se exporta.
+                Una nota basada en la investigación de ejemplo. El texto Markdown es exactamente lo que se guarda y se exporta.
               </figcaption>
             </figure>
           </div>
@@ -458,7 +458,7 @@ export function LandingPage() {
                   <ArrowRight aria-hidden />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="inverse">
+              <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
                 <a href={site.repository} rel="noopener">
                   <GitBranch aria-hidden />
                   Ver el código
