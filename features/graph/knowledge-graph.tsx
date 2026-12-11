@@ -1,7 +1,8 @@
 import "@react-sigma/core/lib/style.css";
 import { SigmaContainer, useCamera, useRegisterEvents, useSigma } from "@react-sigma/core";
+import { Button } from "ues-ui";
 import type Graph from "graphology";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SigmaOptions } from "sigma/types";
 import { useWorkspaceStore } from "@/features/workspace/store";
 import { useThemeTokens } from "@/lib/use-theme-tokens";
@@ -71,6 +72,8 @@ function Interactions({ centerId, matches }: Pick<KnowledgeGraphProps, "centerId
 }
 
 export function KnowledgeGraph({ graph, centerId, matches, labelDensity = 0.6, compact = false }: KnowledgeGraphProps) {
+  const [list, setList] = useState(false);
+  const openNote = useWorkspaceStore((state) => state.openNote);
   const tokens = useThemeTokens(TOKENS);
   const options = useMemo<Options>(() => {
     const dimmed = (state: NodeState & { isHovered: boolean }, graphState: GraphState) =>
@@ -117,8 +120,20 @@ export function KnowledgeGraph({ graph, centerId, matches, labelDensity = 0.6, c
   }, [tokens, labelDensity, compact]);
 
   return (
-    <SigmaContainer graph={graph} options={options} className="h-full w-full bg-transparent!" style={{ background: "transparent" }}>
+    <div className="relative h-full">
+      <Button variant="outline" size="sm" className="absolute top-2 right-2 z-10" aria-pressed={list} onClick={() => setList(!list)}>Lista de conexiones</Button>
+      {list ? (
+        <ul className="h-full overflow-y-auto px-4 pt-12 text-sm">
+          {graph.nodes().map((id) => (
+            <li key={id} className="border-b py-2">
+              <button className="font-medium underline" onClick={() => openNote(id)}>{graph.getNodeAttribute(id, "label")}</button>
+              <p>{graph.neighbors(id).map((peer) => graph.getNodeAttribute(peer, "label")).join(", ") || "Sin conexiones"}</p>
+            </li>
+          ))}
+        </ul>
+      ) : <SigmaContainer graph={graph} options={options} className="h-full w-full bg-transparent!" style={{ background: "transparent" }}>
       <Interactions centerId={centerId} matches={matches} />
-    </SigmaContainer>
+    </SigmaContainer>}
+    </div>
   );
 }
