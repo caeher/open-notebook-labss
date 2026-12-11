@@ -1,6 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
-import { BookOpenText, ChevronsDownUp, FilePlus2, FolderPlus } from "lucide-react";
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { BookOpenText, ChevronsDownUp, FilePlus2, FolderPlus, Upload, Download } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   cn,
 } from "ues-ui";
+import { toast } from "sonner";
 import { IconButton } from "@/components/common/icon-button";
 import { PanelHeader } from "@/components/common/panel-header";
 import { createNoteHere } from "@/features/commands/registry";
@@ -24,6 +25,7 @@ import { TreeRow } from "./tree-row";
 
 export function FileExplorer() {
   const { notes, folders, renameNote, renameFolder, deleteNote, deleteFolder, createFolder } = useVaultStore();
+  const upload = useRef<HTMLInputElement>(null);
   const openNote = useWorkspaceStore((state) => state.openNote);
   const activeNoteId = useActiveNoteId();
   const activeView = useActiveTab()?.view;
@@ -113,6 +115,25 @@ export function FileExplorer() {
         title="Archivos"
         actions={
           <>
+            <input ref={upload} hidden aria-label="Importar archivos Markdown" type="file" accept=".md,.markdown" multiple onChange={async (event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = "";
+              for (const file of files) {
+                try {
+                  const content = await file.text();
+                  const note = await useVaultStore.getState().createNote({ title: file.name.replace(/\.(md|markdown)$/i, ""), content });
+                  if (note) openNote(note.id);
+                } catch { toast.error(`No se pudo importar ${file.name}`); }
+              }
+            }} />
+            <IconButton label="Importar Markdown" onClick={() => upload.current?.click()}><Upload /></IconButton>
+            <IconButton label="Exportar nota" disabled={!activeNoteId} onClick={() => {
+              const note = notes.find((item) => item.id === activeNoteId);
+              if (!note) return;
+              const url = URL.createObjectURL(new Blob([note.content], { type: "text/markdown;charset=utf-8" }));
+              Object.assign(document.createElement("a"), { href: url, download: `${note.title}.md` }).click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}><Download /></IconButton>
             <IconButton label="Nueva nota" onClick={() => void createNoteHere(null)}>
               <FilePlus2 />
             </IconButton>
