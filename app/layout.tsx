@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Base de las URL relativas de canonical, Open Graph y Twitter.
+  metadataBase: new URL(site.url),
   title: "Open Notebook Labs",
   description: "Bóveda de notas enlazadas para investigación científica.",
 };

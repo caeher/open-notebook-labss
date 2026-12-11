@@ -1,0 +1,68 @@
+/*
+ * El cuaderno ocupa la ventana y bloquea el desplazamiento de <html> y <body>
+ * (app/globals.css). La página de presentación se lee con scroll normal.
+ */
+html:has(.landing),
+html:has(.landing) body {
+  height: auto;
+  overflow: visible;
+}
+
+html:has(.landing) {
+  scroll-padding-top: 4.5rem;
+}
+
+.landing-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 20%, color-mix(in oklab, var(--chart-2) 8%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.landing-hero {
+  isolation: isolate;
+}
+
+.landing-cta {
+  background-image: radial-gradient(40rem 20rem at 50% 120%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 70%);
+}
+
+/*
+ * Entrada al hacer scroll con animaciones ligadas a la vista: sin JavaScript,
+ * y el contenido es visible desde el principio donde no hay soporte o se
+ * prefiere menos movimiento.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    .landing-reveal {
+      animation: landing-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .landing-reveal {
+    animation: none;
+  }
+}

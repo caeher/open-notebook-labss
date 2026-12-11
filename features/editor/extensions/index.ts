@@ -1,3 +1,4 @@
+import { InputRule } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import { ImageView } from "../nodes/image-view";
 import { CharacterCount } from "@tiptap/extension-character-count";
@@ -40,7 +41,20 @@ export const contentExtensions = [
 
 export const editorExtensions = [
   ...contentExtensions,
-  Typography,
+  Typography.extend({
+    addInputRules() {
+      return (this.parent?.() ?? []).map((rule) => new InputRule({
+        ...rule,
+        handler(props) {
+          const cursor = props.state.selection.$from;
+          const prefix = cursor.parent.textBetween(0, cursor.parentOffset);
+          // Antes del cierre de la fórmula, su fuente todavía es texto normal.
+          if ((prefix.match(/(?<!\\)\$/g)?.length ?? 0) % 2) return null;
+          return rule.handler(props);
+        },
+      }));
+    },
+  }),
   CharacterCount,
   SlashCommand,
   Placeholder.configure({ placeholder: "Escribe, pulsa / para insertar bloques o [[ para enlazar una nota…" }),

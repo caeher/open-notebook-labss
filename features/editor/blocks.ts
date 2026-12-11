@@ -7,6 +7,7 @@ import {
   Heading2,
   Heading3,
   ImageIcon,
+  Quote,
   List,
   ListOrdered,
   ListTodo,
@@ -72,9 +73,13 @@ export const BLOCKS: BlockCommand[] = [
   { id: "rule", title: "Separador", icon: Minus, apply: (c) => c.setHorizontalRule() },
 ];
 
-export const IMAGE_BLOCK = { id: "image", title: "Imagen", icon: ImageIcon };
+const SLASH_BLOCKS: BlockCommand[] = [
+  ...BLOCKS,
+  { id: "image", title: "Imagen", icon: ImageIcon, apply: (chain) => chain.setImage({src: ""}) },
+  { id: "citation", title: "Cita bibliográfica", icon: Quote, apply: (chain) => chain.insertContent(" @") },
+];
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export const filterBlocks = (query: string) =>
-  BLOCKS.filter((block) => fold(`${block.title} ${block.keywords ?? ""}`).includes(fold(query)));
+  SLASH_BLOCKS.filter((block) => fold(`${block.title} ${block.keywords ?? ""}`).includes(fold(query)));

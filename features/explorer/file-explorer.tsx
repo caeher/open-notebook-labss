@@ -1,7 +1,7 @@
 import { readMarkdownFile, writeMarkdownFile } from "@/lib/vault/markdown-file";
 import { useDroppable } from "@dnd-kit/core";
 import { BookOpenText, ChevronsDownUp, FilePlus2, FolderPlus, Upload, Download } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,16 +48,66 @@ export function FileExplorer() {
     );
   }, [activeNoteId, activeFolderId, folders, toggle]);
   const visible = useMemo(() => flattenVisible(tree, new Set(expanded)), [tree, expanded]);
+  const viewport = useRef<HTMLDivElement>(null);
+  const treeRef = useRef<HTMLDivElement>(null);
+  const [windowRange, setWindowRange] = useState({start: 0, end: 50});
+  const windowed = visible.length > 300;
+  const rowHeight = window.matchMedia("(pointer: coarse)").matches ? 40 : 28;
+  useEffect(() => {
+    const panel = viewport.current;
+    const root = treeRef.current;
+    if (!panel || !root || !windowed) return;
+    const measure = () => {
+      const offset = panel.getBoundingClientRect().top - root.getBoundingClientRect().top;
+      const start = Math.max(0, Math.floor(offset / rowHeight) - 8);
+      setWindowRange({ start, end: start + Math.ceil(panel.clientHeight / rowHeight) + 17 });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    panel.addEventListener("scroll", measure, { passive: true });
+    measure();
+    return () => {
+      observer.disconnect();
+      panel.removeEventListener("scroll", measure);
+    };
+  }, [windowed, rowHeight]);
+  const showRow = useCallback((index: number) => {
+    const panel = viewport.current;
+    const root = treeRef.current;
+    if (!windowed || !panel || !root || index < 0) return;
+    const top = root.getBoundingClientRect().top - panel.getBoundingClientRect().top + index * rowHeight;
+    if (top < 0) panel.scrollTop += top;
+    else if (top + rowHeight > panel.clientHeight) panel.scrollTop += top + rowHeight - panel.clientHeight;
+  }, [rowHeight, windowed]);
+  useEffect(() => {
+    if (activeNoteId) showRow(visible.findIndex(item => item.id === activeNoteId));
+  }, [activeNoteId, visible, showRow]);
   // Garantiza un elemento enfocable con Tab (roving tabindex).
   const tabStop = visible.some((item) => item.id === focusedId) ? focusedId : (activeNoteId ?? visible[0]?.id);
 
   const open = (item: TreeItem, newTab: boolean) => item.type === "note" && openNote(item.id, { newTab });
   const rename = (item: TreeItem, name: string) =>
     item.type === "note" ? void renameNote(item.id, name) : void renameFolder(item.id, name);
+  const pendingFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = pendingFocus.current;
+    if (!id) return;
+    const row = treeRef.current?.querySelector<HTMLElement>(`[data-tree-id="${CSS.escape(id)}"]`);
+    if (row) {
+      row.focus({ preventScroll: true });
+      pendingFocus.current = null;
+    }
+  }, [focusedId, windowRange]);
   const focus = (item?: TreeItem) => {
     if (!item) return;
+    pendingFocus.current = item.id;
+    const mounted = treeRef.current?.querySelector<HTMLElement>(`[data-tree-id="${CSS.escape(item.id)}"]`);
+    if (mounted) {
+      mounted.focus();
+      pendingFocus.current = null;
+    }
     setFocused(item.id);
-    document.querySelector<HTMLElement>(`[data-tree-id="${item.id}"]`)?.focus();
+    showRow(visible.indexOf(item));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, item: TreeItem) => {
@@ -104,7 +154,7 @@ export function FileExplorer() {
           onKeyDown={onKeyDown}
           onDelete={setDeleting}
         />
-        {item.type === "folder" && expanded.includes(item.id) && item.children.length > 0 && (
+        {!windowed && item.type === "folder" && expanded.includes(item.id) && item.children.length > 0 && (
           <div role="group">{renderItems(item.children)}</div>
         )}
       </div>
@@ -148,7 +198,7 @@ export function FileExplorer() {
         }
       />
       <div
-        ref={setRootRef}
+        ref={(element) => { viewport.current = element; setRootRef(element); }}
         className={cn("scrollbar-thin min-h-0 flex-1 overflow-y-auto p-1.5", isOverRoot && "bg-info-subtle/60")}
       >
         {/* Raíz: la investigación entera leída como un solo documento. */}
@@ -170,8 +220,12 @@ export function FileExplorer() {
             <span className="truncate text-[11px] text-muted-foreground">Documento completo · {notes.length} notas</span>
           </span>
         </button>
-        <div role="tree" aria-label="Notas y carpetas" className="ml-[15px] flex flex-col border-l pl-1">
-          {renderItems(tree)}
+        <div ref={treeRef} role="tree" aria-label="Notas y carpetas" className="ml-[15px] flex flex-col border-l pl-1">
+          {windowed ? (
+            <div role="none" style={{overflowAnchor: "none", height: visible.length * rowHeight, paddingTop: windowRange.start * rowHeight}}>
+              {renderItems(visible.slice(windowRange.start, windowRange.end))}
+            </div>
+          ) : renderItems(tree)}
         </div>
       </div>
       <AlertDialog open={deleting !== null} onOpenChange={(value) => !value && setDeleting(null)}>

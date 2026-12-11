@@ -4,11 +4,15 @@ Bóveda de notas científicas al estilo Obsidian: editor Markdown con wikilinks,
 
 Esta fase es **solo frontend**: los datos son de ejemplo y se guardan en `localStorage`. La capa de datos y la de IA están detrás de interfaces para conectar después Supabase (con pgvector) y OpenAI sin tocar la interfaz.
 
-La bóveda de ejemplo trata sobre ecofisiología del café bajo sombra (18 notas en español). Los valores experimentales están marcados como **datos ilustrativos**; las 8 referencias bibliográficas son reales.
+La bóveda de ejemplo trata sobre ecofisiología del café bajo sombra (19 notas en español). Los valores experimentales están marcados como **datos ilustrativos**; las 8 referencias bibliográficas son reales.
+
+![Editor de Open Notebook Labs con la nota Química del grano](docs/screenshots/workspace-light.png)
+
+Las [ocho capturas](docs/screenshots/) muestran el espacio de trabajo, el editor científico, la paleta, el grafo, las referencias y el asistente.
 
 ## Instalación
 
-Requiere Node.js 22.15 o posterior.
+La aplicación requiere Node.js 22.15 o posterior. Para la suite de pruebas, jsdom 31 requiere Node.js 22.22.2+, 24.15+ o 26+.
 
 ```bash
 npm install
@@ -23,6 +27,10 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint (reglas de Next y de React Hooks) |
 | `npm run typecheck` | Genera los tipos de rutas y ejecuta `tsc --noEmit` |
 
+Pruebas: `npm test` ejecuta Vitest. Tras `npm run build`, `npm run test:e2e` ejecuta Playwright con Chromium (`npx playwright install chromium`) y axe.
+
+Para regenerar las capturas, define `UPDATE_SCREENSHOTS=1` al ejecutar Playwright. Puedes seleccionar Chrome instalado con `PLAYWRIGHT_CHANNEL=chrome`.
+
 Para volver a la bóveda de ejemplo: **Ajustes → Bóveda → Restaurar**.
 
 ## Qué incluye
@@ -30,7 +38,7 @@ Para volver a la bóveda de ejemplo: **Ajustes → Bóveda → Restaurar**.
 - **Investigaciones**: varias bóvedas independientes (cada una con su árbol, grafo, búsqueda y pestañas) que se crean, renombran, eliminan y cambian desde el selector de la parte superior del panel izquierdo o la paleta de comandos. Las referencias bibliográficas se comparten.
 - **Historial por pestaña**: botones Atrás y Adelante y una ruta de navegación («Origen › nota › nota») que muestra de dónde vienes al seguir enlaces o backlinks; un clic vuelve a cualquier punto. Las pestañas **fijadas** no se reemplazan: los enlaces se abren al lado. Las tarjetas de backlinks tienen un botón para abrir en una pestaña nueva.
 - **Cinta lateral** con archivos, búsqueda, etiquetas, inicio, grafo, referencias, asistente, panel derecho, tema y ajustes.
-- **Explorador de archivos**: árbol con crear, renombrar (F2), eliminar, mover arrastrando y menú contextual; navegable con teclado.
+- **Explorador de archivos**: árbol con crear, renombrar (F2), eliminar, mover arrastrando y menú contextual; navegable con teclado. Al superar 300 filas visibles, monta solo las que caben en el panel y un margen para el desplazamiento.
 - **Pestañas centrales** que se reordenan y se mueven entre paneles arrastrándolas, división horizontal y vertical, y modo lectura o edición por pestaña.
 - **Editor (Tiptap)** con barra de herramientas en español, menú `/` de bloques, `[[` para enlazar notas (con «Crear nota» si no existe), `@` para citar, `$…$` para ecuaciones en línea, tablas, listas de tareas, resaltado, imágenes y bloques de código con Shiki.
 - **Bloques científicos** con vista previa en vivo y fuente editable: ecuación (KaTeX), estructura química (smiles-drawer), diagrama (Mermaid) y gráfica de datos (Recharts, con vista de tabla).
@@ -98,7 +106,6 @@ features/
 lib/
   services/          interfaces VaultRepository, ReferenceRepository, SemanticSearch y AIClient
   vault/links.ts     wikilinks, backlinks, menciones y renombrado
-  config.ts          configuración de IA leída en el servidor
 mocks/               bóveda de ejemplo en Markdown e implementaciones simuladas de los servicios
 ```
 
@@ -141,3 +148,11 @@ mocks/               bóveda de ejemplo en Markdown e implementaciones simuladas
 
 - Sigma 4 mide por defecto los tamaños en unidades del grafo (`itemSizesReference: "positions"`) y solo escucha el `resize` de la ventana. El componente `KnowledgeGraph` usa tamaños en píxeles y un `ResizeObserver`. El encuadre que incluye etiquetas colapsa en contenedores pequeños, así que el grafo local usa encuadre por posiciones con etiquetas bajo el nodo.
 - Sigma resuelve el *hover* leyendo píxeles de la GPU de forma asíncrona. Con herramientas de automatización que superponen una capa sobre la página, el *hover* no se dispara; con un ratón real funciona.
+
+## Compatibilidad de dependencias
+
+ESLint 9 satisface los rangos de pares de eslint-plugin-import y eslint-plugin-react incluidos por eslint-config-next 16.5.1.
+
+## Compilación y carga
+
+La ruta pública `/` se prerenderiza. En la compilación de verificación, su HTML referencia 11 archivos JavaScript (699 KiB sin compresión). El espacio de trabajo y las vistas científicas añaden descargas al abrirse. Los cuatro fragmentos JS más grandes miden aproximadamente 1451, 772, 768 y 605 KiB sin compresión.
