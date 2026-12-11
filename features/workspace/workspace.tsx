@@ -1,5 +1,7 @@
 "use client";
 
+import { useDefaultLayout } from "react-resizable-panels";
+import { X } from "lucide-react";
 import { useEffect } from "react";
 import {
   ResizableHandle,
@@ -7,6 +9,7 @@ import {
   ResizablePanelGroup,
   Sheet,
   SheetContent,
+  SheetClose,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -48,6 +51,11 @@ export function Workspace() {
     if (sync !== "loading") useWorkspaceStore.getState().closeMissingNotes(new Set(notes.map((n) => n.id)));
   }, [notes, sync]);
 
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: "open-notebook-labs:panels",
+    panelIds: [...(leftOpen ? ["left"] : []), "center", ...(rightOpen ? ["right"] : [])],
+  });
+
   const center = (
     <main className="flex h-full min-w-0 flex-col" aria-label="Documentos">
       {/* En móvil solo cabe un panel: se muestra el activo, sin divisiones. */}
@@ -67,11 +75,13 @@ export function Workspace() {
               <Sheet open={mobileDrawer !== null} onOpenChange={(open) => !open && setMobileDrawer(null)}>
                 {/* El hueco a la derecha deja sitio al botón de cerrar de la hoja. */}
                 <SheetContent
+                  showCloseButton={false}
                   side={mobileDrawer === "right" ? "right" : "left"}
                   // Sin foco automático: en táctil abriría un tooltip y, en búsqueda, el teclado.
                   onOpenAutoFocus={(event) => event.preventDefault()}
                   className="w-[88vw] max-w-sm gap-0 p-0 [&_[role=tablist]]:pr-11 [&>aside>header]:pr-11 [&>aside>button:first-child]:pr-11"
                 >
+                  <SheetClose aria-label="Cerrar panel" className="absolute right-3 top-3"><X className="size-4" /></SheetClose>
                   <SheetHeader className="sr-only">
                     <SheetTitle>{mobileDrawer === "right" ? "Detalles de la nota" : "Navegación"}</SheetTitle>
                     <SheetDescription>Panel lateral</SheetDescription>
@@ -81,7 +91,7 @@ export function Workspace() {
               </Sheet>
             </>
           ) : (
-            <ResizablePanelGroup orientation="horizontal" id="workspace">
+            <ResizablePanelGroup orientation="horizontal" id="workspace" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
               {leftOpen && (
                 <>
                   <ResizablePanel id="left" defaultSize="264px" minSize="200px" maxSize="40%">
