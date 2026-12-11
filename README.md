@@ -156,3 +156,15 @@ ESLint 9 satisface los rangos de pares de eslint-plugin-import y eslint-plugin-r
 ## Compilación y carga
 
 La ruta pública `/` se prerenderiza. En la compilación de verificación, su HTML referencia 11 archivos JavaScript (699 KiB sin compresión). El espacio de trabajo y las vistas científicas añaden descargas al abrirse. Los cuatro fragmentos JS más grandes miden aproximadamente 1451, 772, 768 y 605 KiB sin compresión.
+
+## Verificación del cuaderno
+
+Con Node.js 24.22.1 se ejecutaron `npm ls --all`, `npm run lint`, `npm run typecheck` y `npm run build`. La ruta del cuaderno se genera como contenido estático. Vitest cubre 29 casos, incluida la igualdad del cuerpo Markdown de las 19 notas tras cargarlas y serializarlas con Tiptap.
+
+Playwright recorre el cuaderno de tres maneras:
+
+- Abre las vistas de escritorio y móvil, cambia el tema y comprueba con axe el editor oscuro, el grafo, el asistente, las referencias y el cajón móvil.
+- Crea un wikilink, escribe una reacción, recarga, descarga el Markdown y comprueba la fuente exacta. Inserta un diagrama de secuencia, cambia el tema y comprueba el mensaje de error al introducir sintaxis inválida.
+- Carga un árbol de 600 notas y comprueba que Inicio y Fin mueven el foco a los extremos con una ventana acotada de filas montadas.
+
+Las carpetas y el cuaderno se exportan como un documento Markdown desde la vista de documento completo. El explorador permite importar varios archivos y descargar la nota activa con su frontmatter.
