@@ -40,9 +40,10 @@ export function countTags(notes: Note[]): TagCount[] {
 
 /** Actualiza los wikilinks cuando una nota cambia de título. */
 export function renameWikilinks(markdown: string, from: string, to: string): string {
-  return markdown.replace(WIKILINK, (match, title: string) =>
-    normalizeTitle(title) === normalizeTitle(from) ? match.replace(title, to) : match,
-  );
+  return markdown.split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, index) =>
+    index % 2 ? part : part.replace(WIKILINK, (match, title: string) =>
+      normalizeTitle(title) === normalizeTitle(from) ? match.replace(title, () => to) : match),
+  ).join("");
 }
 
 export interface Mention {
