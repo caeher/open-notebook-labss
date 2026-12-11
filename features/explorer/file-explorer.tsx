@@ -1,3 +1,4 @@
+import { readMarkdownFile, writeMarkdownFile } from "@/lib/vault/markdown-file";
 import { useDroppable } from "@dnd-kit/core";
 import { BookOpenText, ChevronsDownUp, FilePlus2, FolderPlus, Upload, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
@@ -121,7 +122,7 @@ export function FileExplorer() {
               for (const file of files) {
                 try {
                   const content = await file.text();
-                  const note = await useVaultStore.getState().createNote({ title: file.name.replace(/\.(md|markdown)$/i, ""), content });
+                  const note = await useVaultStore.getState().createNote(readMarkdownFile(content, file.name));
                   if (note) openNote(note.id);
                 } catch { toast.error(`No se pudo importar ${file.name}`); }
               }
@@ -130,7 +131,7 @@ export function FileExplorer() {
             <IconButton label="Exportar nota" disabled={!activeNoteId} onClick={() => {
               const note = notes.find((item) => item.id === activeNoteId);
               if (!note) return;
-              const url = URL.createObjectURL(new Blob([note.content], { type: "text/markdown;charset=utf-8" }));
+              const url = URL.createObjectURL(new Blob([writeMarkdownFile(note)], { type: "text/markdown;charset=utf-8" }));
               Object.assign(document.createElement("a"), { href: url, download: `${note.title}.md` }).click();
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}><Download /></IconButton>
