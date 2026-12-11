@@ -98,11 +98,11 @@ function suggestLinks(note: Note, notes: Note[], similar: SearchHit[]): Answer {
 }
 
 export function createMockAIClient(vault: VaultRepository, search: SemanticSearch): AIClient {
-  async function compose({ action, noteId, messages, signal }: ChatRequest): Promise<Answer> {
+  async function compose({ action, noteId, messages, signal, config }: ChatRequest): Promise<Answer> {
     const { notes } = await vault.load();
     const note = notes.find((item) => item.id === noteId);
     if (action === "ask" || !note) {
-      return answerQuestion(await search.search(messages.at(-1)?.content ?? "", { limit: 4, signal }));
+      return answerQuestion(await search.search(messages.at(-1)?.content ?? "", { limit: config.model === "Lectura rápida" ? 1 : 4, signal }));
     }
     if (action === "summarize") return summarize(note);
     const similar = await search.search(`${note.title} ${toPlainText(note.content)}`, { limit: 8, signal });

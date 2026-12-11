@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { useAIConfig } from "@/components/providers/ai-config";
 import { services } from "@/lib/services";
-import type { AIAction, ChatMessage } from "@/lib/services/types";
+import type { AIAction, AIConfig, ChatMessage } from "@/lib/services/types";
 import type { SearchHit } from "@/lib/types";
 
 export interface Turn extends ChatMessage {
@@ -13,8 +12,7 @@ export interface Turn extends ChatMessage {
 export type AssistantStatus = "idle" | "submitted" | "streaming";
 
 /** Estado de la conversación sobre la interfaz AIClient. */
-export function useAssistant() {
-  const config = useAIConfig();
+export function useAssistant(config: AIConfig) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [status, setStatus] = useState<AssistantStatus>("idle");
   const controller = useRef<AbortController | null>(null);

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FileText, Lightbulb, Link2, ListChecks, RotateCcw, Sparkles } from "lucide-react";
 import {
   AiActions,
@@ -47,8 +48,10 @@ function SourceList({ sources }: { sources: SearchHit[] }) {
 }
 
 export function AssistantView() {
-  const config = useAIConfig();
-  const { turns, status, send, stop, reset } = useAssistant();
+  const defaults = useAIConfig();
+  const [model, setModel] = useState(defaults.model);
+  const config = { ...defaults, model };
+  const { turns, status, send, stop, reset } = useAssistant(config);
   // Nota sobre la que actúan las acciones: la última editada o, si no, la primera pestaña de nota abierta.
   const lastNoteId = useEditorStore((state) => state.lastNoteId);
   const openNoteId = useWorkspaceStore((state) => {
@@ -105,7 +108,8 @@ export function AssistantView() {
               onSubmit={(prompt) => prompt.trim() && send(prompt.trim())}
               model={
                 <AiModelSelector
-                  models={[{ id: config.model, name: config.model, description: `Esfuerzo de razonamiento: ${config.reasoningEffort}`, badge: "env" }]}
+                  models={[{ id: defaults.model, name: defaults.model, description: "Compara hasta cuatro fuentes", badge: "Local" }, { id: "Lectura rápida", name: "Lectura rápida", description: "Consulta una fuente", badge: "Local" }]}
+                  onChange={setModel}
                   value={config.model}
                 />
               }
