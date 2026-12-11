@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/source-serif-4";
+@import "ues-ui/theme.css";
+@import "./editor.css" layer(components);
+
+@source "../node_modules/ues-ui/dist";
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+
+/*
+ * Tokens propios de Open Notebook Labs, derivados de los de ues-ui.
+ * Al apuntar a variables del tema, cambian solos entre claro y oscuro.
+ */
+:root {
+  --panel: color-mix(in oklab, var(--secondary) 55%, var(--background));
+  --editor-font: var(--font-sans);
+  --editor-width: 46rem;
+  --editor-size: 1rem;
+}
+
+@theme inline {
+  --color-panel: var(--panel);
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/*
+ * Serie categórica: mismos tonos que ues-ui, con luminosidad y orden ajustados
+ * para distinguirse con daltonismo en ambos modos.
+ */
+:root {
+  --chart-1: #b8323a;
+  --chart-2: #2f6fc0;
+  --chart-3: #b5740f;
+  --chart-4: #7a3fa8;
+  --chart-5: #1f8a5a;
+}
+.dark {
+  --chart-1: #d9544f;
+  --chart-2: #4f8ad6;
+  --chart-3: #b98327;
+  --chart-4: #9a68cf;
+  --chart-5: #2f9e6b;
+}
